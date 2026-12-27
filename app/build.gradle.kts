@@ -2,20 +2,20 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Địa chỉ backend qua Cloudflare Tunnel -> Nginx trên Xiaomi Mi 8 Lite, ghi đè bằng: gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:8000/api/
+// Địa chỉ backend cố định qua Ngrok Static Domain, ghi đè bằng: gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:8000/api/
 val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?)
-    ?: "https://consequence-simulations-prisoner-overcome.trycloudflare.com/api/"
+    ?: "https://resemble-recovery-bloomers.ngrok-free.dev/api/"
 val googleWebClientId = (project.findProperty("googleWebClientId") as String?)
     ?: "297629713069-agkfoip2ptqst4f088d620p9pb9v028e.apps.googleusercontent.com"
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "vn.sinhvien.haui.bookingbadminton"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "vn.sinhvien.haui.bookingbadminton"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

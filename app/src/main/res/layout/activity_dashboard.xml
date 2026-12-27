@@ -71,7 +71,7 @@
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <com.example.myapplication.ui.components.BarChartView
+        <vn.sinhvien.haui.bookingbadminton.ui.components.BarChartView
             android:id="@+id/chartRevenue"
             android:layout_width="match_parent"
             android:layout_height="220dp"
@@ -86,7 +86,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <com.example.myapplication.ui.components.BarChartView
+        <vn.sinhvien.haui.bookingbadminton.ui.components.BarChartView
             android:id="@+id/chartCourts"
             android:layout_width="match_parent"
             android:layout_height="220dp"

@@ -103,7 +103,25 @@
     <string name="err_otp_required">Vui lòng nhập mã OTP</string>
 
     <!-- Tài khoản -->
+    <string name="account_verify_student">Xác nhận sinh viên</string>
+    <string name="account_verify_student_resubmit">Gửi lại xác nhận sinh viên</string>
+    <string name="account_verify_student_pending">Đang chờ duyệt sinh viên</string>
+    <string name="account_verify_student_verified">Đã xác nhận sinh viên HaUI (-15%)</string>
+    <string name="promo_student_discount_banner">Sinh viên HaUI được giảm 15% tất cả các đơn</string>
+    <string name="cd_promo_burst">Ưu đãi sinh viên HaUI giảm 15%</string>
+    <string name="msg_student_already_verified">Tài khoản của bạn đã được xác nhận sinh viên HaUI (giảm 15% tất cả các đơn)</string>
     <string name="account_edit">Sửa thông tin</string>
+    <string name="account_edit_subtitle">Cập nhật hồ sơ cá nhân của bạn</string>
+    <string name="label_full_name_required">Họ và tên *</string>
+    <string name="helper_tap_change_phone_otp">Chạm vào đây để nhập hoặc đổi số điện thoại (xác thực OTP)</string>
+    <string name="helper_password_keep">Bỏ trống nếu giữ nguyên mật khẩu hiện tại</string>
+    <string name="change_phone_otp_title">Đổi số điện thoại</string>
+    <string name="change_phone_otp_desc">Nhập số điện thoại mới và xác thực bằng mã OTP</string>
+    <string name="err_phone_empty">Vui lòng nhập số điện thoại</string>
+    <string name="err_phone_format">Số điện thoại không đúng định dạng (VD: 0912345678)</string>
+    <string name="err_otp_length">Mã OTP gồm 6 chữ số</string>
+    <string name="btn_resend_countdown">Gửi lại (%1$ds)</string>
+    <string name="msg_phone_updated">Đã cập nhật số điện thoại</string>
     <string name="account_change_avatar">Đổi ảnh đại diện</string>
     <string name="hint_account_phone">Số điện thoại</string>
     <string name="hint_new_password">Mật khẩu mới (bỏ trống để giữ nguyên)</string>

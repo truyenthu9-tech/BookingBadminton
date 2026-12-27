@@ -45,6 +45,8 @@
         </activity>
         <activity android:name=".ui.ticket.TicketDetailActivity" android:exported="false" />
         <activity android:name=".ui.admin.AdminDashboardActivity" android:exported="false" />
+        <activity android:name=".ui.admin.AdminStudentApprovalActivity" android:exported="false" />
+        <activity android:name=".ui.admin.AdminCheckInActivity" android:exported="false" />
         <activity android:name=".ui.admin.ManageCourtsActivity" android:exported="false" />
         <activity android:name=".ui.admin.DashboardActivity" android:exported="false" />
 
