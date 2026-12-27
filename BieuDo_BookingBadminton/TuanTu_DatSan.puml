@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor white
+skinparam boundaryBackgroundColor #FFFFDF
+skinparam boundaryBorderColor #DF7193
+skinparam controlBackgroundColor #FFFFDF
+skinparam controlBorderColor #DF7193
+skinparam entityBackgroundColor #FFFFDF
+skinparam entityBorderColor #DF7193
+skinparam sequenceBoundaryBackgroundColor #FFFFDF
+skinparam sequenceBoundaryBorderColor #DF7193
+skinparam sequenceControlBackgroundColor #FFFFDF
+skinparam sequenceControlBorderColor #DF7193
+skinparam sequenceEntityBackgroundColor #FFFFDF
+skinparam sequenceEntityBorderColor #DF7193
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #141414
+skinparam ParticipantPadding 22
+skinparam sequence {
+  ArrowColor #AE073F
+  ArrowFontColor #141414
+  ArrowFontSize 15
+  LifeLineBorderColor #DF7193
+  LifeLineBackgroundColor white
+  ActorBorderColor #DF7193
+  ActorBackgroundColor #FFFFDF
+  ActorFontSize 16
+  ParticipantBorderColor #DF7193
+  ParticipantBackgroundColor #FFFFDF
+  ParticipantFontSize 16
+  MessageAlign center
+  MessagePadding 6
+}
+skinparam responseMessageBelowArrow false
+skinparam sequenceMessageAlign center
+autonumber 1 1 "0."
+actor "Người chơi" as A
+boundary "**PaymentActivity**\nGiao diện" as UI
+control "**BookingViewModel**\nViewModel" as VM
+control "**BadmintonApiService**\nAPI Retrofit" as API
+control "**server.py**\nMáy chủ Python" as S
+entity "**badminton.db**\nSQLite" as DB
+A -> UI ++ : Chọn thanh toán tại sân
+UI -> UI : Tạo đơn nháp với\nphương thức at_court
+UI -> VM ++ : submitBooking
+VM ->> API ++ : createBooking
+API -> S ++ : POST /api/bookings
+S -> DB ++ : Tra mã yêu cầu và\ntrạng thái xác thực
+DB --> S -- : Yêu cầu mới, số điện thoại\nđã xác thực
+S -> DB ++ : Tra giá sân, ca giờ và\ndiện ưu đãi sinh viên
+DB --> S -- : Dữ liệu tính giá và lịch sân
+S -> S : Kiểm tra ca trống, tính lại tiền\nvà xác định hạn giữ chỗ
+S -> DB ++ : Lưu đơn chờ duyệt\nvào bảng bookings
+DB --> S -- : Mã định danh của đơn
+S -> DB ++ : Cập nhật mã vé và giữ ca\ntrong active_booking_slots
+DB --> S -- : Đã ghi nhận các ca
+S --> API -- : HTTP 201 Created
+API --> VM -- : Trả về đối tượng Booking
+VM -->> UI -- : Thông báo đơn mới qua LiveData
+UI --> A -- : Mở chi tiết vé chờ duyệt
+@enduml

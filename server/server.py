@@ -35,7 +35,7 @@ LOCK = threading.Lock()
 # trong response (khóa "debug_code") - CHỈ dùng khi phát triển, mặc định tắt.
 DEBUG_OTP = int(os.environ.get("DEBUG_OTP", "0")) == 1
 OTP_TTL = 120            # mã OTP có hiệu lực 2 phút
-OTP_RESEND = 60          # mỗi số chỉ được gửi lại sau 60 giây
+OTP_RESEND = 10          # mỗi số chỉ được gửi lại sau 10 giây
 OTP_MAX_ATTEMPTS = 5     # tối đa 5 lần nhập sai
 TOKEN_TTL = 30 * 24 * 3600  # token sống 30 ngày
 
@@ -721,27 +721,87 @@ def register(c, q, body, auth):
 # ---------- Cấu hình Google Sign-In ----------
 # Đặt biến môi trường GOOGLE_WEB_CLIENT_ID (Web Client ID từ Google Cloud Console)
 GOOGLE_WEB_CLIENT_ID = os.environ.get("GOOGLE_WEB_CLIENT_ID", "")
+GOOGLE_CERTS_URL = "https://www.googleapis.com/oauth2/v1/certs"
+GOOGLE_CERTS_TTL = 3600  # Cache public certs trong RAM 1 giờ
+GOOGLE_CERTS_TIMEOUT = 8
 _google_verifier = None  # cho phép giả lập trong unit test
-_google_request = None
+_google_certs_lock = threading.Lock()
+_google_certs_cache = {"data": b"", "fetched_at": 0.0}
+
+
+def _fetch_google_certs(force=False):
+    now_mono = time.monotonic()
+    data = _google_certs_cache["data"]
+    fetched_at = _google_certs_cache["fetched_at"]
+    if not force and data and (now_mono - fetched_at) < GOOGLE_CERTS_TTL:
+        return data
+    with _google_certs_lock:
+        now_mono = time.monotonic()
+        data = _google_certs_cache["data"]
+        fetched_at = _google_certs_cache["fetched_at"]
+        if not force and data and (now_mono - fetched_at) < GOOGLE_CERTS_TTL:
+            return data
+        req = urllib.request.Request(GOOGLE_CERTS_URL, method="GET")
+        with urllib.request.urlopen(req, timeout=GOOGLE_CERTS_TIMEOUT) as resp:
+            raw = resp.read()
+        # Kiểm tra JSON hợp lệ trước khi lưu cache
+        parsed = json.loads(raw.decode("utf-8"))
+        if not isinstance(parsed, dict) or not parsed:
+            raise ValueError("Google certs không hợp lệ")
+        _google_certs_cache["data"] = raw
+        _google_certs_cache["fetched_at"] = time.monotonic()
+        return raw
+
+
+def preload_google_certs():
+    if not GOOGLE_WEB_CLIENT_ID:
+        return
+    try:
+        raw = _fetch_google_certs(force=True)
+        print("[GOOGLE] Đã tải trước %d public certs." % len(json.loads(raw.decode("utf-8"))))
+    except Exception as e:
+        print("[GOOGLE] CẢNH BÁO: chưa tải trước được certs (%s), sẽ thử lại khi có request." % e)
+
+
+class _CachedGoogleCertsResponse:
+    def __init__(self, data):
+        self.status = 200
+        self.data = data
+        self.headers = {"content-type": "application/json; charset=UTF-8"}
+
+
+def _make_google_request(force_refresh=False):
+    def _request(url, method="GET", body=None, headers=None, timeout=None, **kwargs):
+        if url == GOOGLE_CERTS_URL and method.upper() == "GET":
+            return _CachedGoogleCertsResponse(_fetch_google_certs(force=force_refresh))
+        req = urllib.request.Request(url, data=body, headers=headers or {}, method=method)
+        with urllib.request.urlopen(req, timeout=timeout or GOOGLE_CERTS_TIMEOUT) as resp:
+            return _CachedGoogleCertsResponse(resp.read())
+    return _request
 
 
 def verify_google_id_token(token_str):
-    global _google_request
     if _google_verifier is not None:
         return _google_verifier(token_str)
     if not GOOGLE_WEB_CLIENT_ID:
         raise HttpError(503, "Server chưa cấu hình đăng nhập Google (thiếu GOOGLE_WEB_CLIENT_ID)")
     try:
         from google.oauth2 import id_token as google_id_token
-        from google.auth.transport import requests as google_requests
-        import requests as http_requests
     except ImportError:
         raise HttpError(503, "Server chưa cài thư viện google-auth (pip install google-auth)")
-    if _google_request is None:
-        _google_request = google_requests.Request(session=http_requests.Session())
     try:
         info = google_id_token.verify_oauth2_token(
-            token_str, _google_request, GOOGLE_WEB_CLIENT_ID)
+            token_str, _make_google_request(force_refresh=False), GOOGLE_WEB_CLIENT_ID)
+    except ValueError as e:
+        msg = str(e)
+        if "Certificate" in msg or "certificate" in msg or "kid" in msg:
+            try:
+                info = google_id_token.verify_oauth2_token(
+                    token_str, _make_google_request(force_refresh=True), GOOGLE_WEB_CLIENT_ID)
+            except Exception:
+                raise HttpError(401, "Token Google không hợp lệ hoặc đã hết hạn")
+        else:
+            raise HttpError(401, "Token Google không hợp lệ hoặc đã hết hạn")
     except Exception:
         raise HttpError(401, "Token Google không hợp lệ hoặc đã hết hạn")
     if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
@@ -1859,6 +1919,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     init_db()
+    preload_google_certs()
     print("Server chạy tại http://%s:%d  (emulator dùng http://10.0.2.2:%d/api/)" % (HOST, PORT, PORT))
     print("Tài khoản mẫu: admin / admin123   |   2021600001 / 123456")
     if not VNP_TMN_CODE or not VNP_HASH_SECRET:

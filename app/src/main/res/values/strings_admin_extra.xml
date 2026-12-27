@@ -23,4 +23,36 @@
     <string name="msg_court_saved">Đã lưu sân</string>
     <string name="msg_court_hidden">Đã ẩn sân</string>
     <string name="msg_court_shown">Đã hiện sân</string>
+
+    <!-- Duyệt sinh viên UI/UX Pro Max -->
+    <string name="admin_student_screen_title">Duyệt sinh viên HaUI</string>
+    <string name="admin_student_hero_title">Xác thực ưu đãi sinh viên (-15%)</string>
+    <string name="admin_student_hero_desc">Đối chiếu mã sinh viên và thẻ SV trước khi kích hoạt giảm giá.</string>
+    <string name="admin_student_search_hint">Tìm theo họ tên, MSSV hoặc SĐT…</string>
+    <string name="admin_student_tab_pending">Chờ duyệt</string>
+    <string name="admin_student_tab_verified">Đã duyệt</string>
+    <string name="admin_student_tab_rejected">Từ chối</string>
+    <string name="admin_student_tab_all">Tất cả</string>
+    <string name="admin_student_btn_approve">Duyệt (-15%)</string>
+    <string name="admin_student_btn_reject">Từ chối</string>
+    <string name="admin_student_empty_title">Không có hồ sơ nào</string>
+    <string name="admin_student_empty_desc">Hiện chưa có hồ sơ sinh viên phù hợp với bộ lọc này.</string>
+    <string name="admin_student_reject_title">Từ chối hồ sơ sinh viên</string>
+    <string name="admin_student_reject_hint">Lý do từ chối</string>
+    <string name="admin_student_reject_default">Thẻ sinh viên chưa hợp lệ</string>
+
+    <!-- Quét QR Check-in UI/UX Pro Max -->
+    <string name="admin_checkin_screen_title">Quét QR Check-in</string>
+    <string name="admin_checkin_camera_hint">Đưa mã QR trên vé vào khung xanh để check-in tự động</string>
+    <string name="admin_checkin_camera_perm_title">Cần quyền Camera để quét QR</string>
+    <string name="admin_checkin_camera_perm_desc">Bạn vẫn có thể nhập mã QR hoặc mã đơn thủ công ở bên dưới.</string>
+    <string name="admin_checkin_camera_perm_btn">Bật Camera</string>
+    <string name="admin_checkin_manual_title">Hoặc nhập mã thủ công</string>
+    <string name="admin_checkin_manual_hint">Mã QR hoặc mã đơn (VD: BK000001)</string>
+    <string name="admin_checkin_btn_submit">Check-in</string>
+    <string name="admin_checkin_btn_next">Đóng / Quét người tiếp theo</string>
+    <string name="admin_checkin_btn_collect_and_checkin">Thu tiền tại quầy &amp; Check-in</string>
+    <string name="admin_student_requests_desc">Xác thực thẻ SV giảm 15%</string>
+    <string name="admin_scan_qr_desc">Quét mã QR hoặc nhập mã đơn</string>
+    <string name="cd_back">Quay lại</string>
 </resources>
